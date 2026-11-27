@@ -48,67 +48,150 @@ function chartDataFromSerie(serie) {
   }));
 }
 
-function MetaLegend({ meta = {} }) {
+function FlechaMeta({ direccion, favorable }) {
+  const haciaAbajo = direccion === "abajo";
+  const color =
+    favorable === true
+      ? "#15803d"
+      : favorable === false
+        ? "#b91c1c"
+        : "#475569";
+  const bg =
+    favorable === true
+      ? "#dcfce7"
+      : favorable === false
+        ? "#fee2e2"
+        : "#f1f5f9";
+
+  return (
+    <Box
+      title={
+        haciaAbajo
+          ? "Mejor hacia abajo"
+          : "Mejor hacia arriba"
+      }
+      sx={{
+        display: "inline-flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        minWidth: 52,
+        px: 1,
+        py: 0.5,
+        borderRadius: 1.5,
+        bgcolor: bg,
+        border: `1px solid ${color}`,
+        color,
+        lineHeight: 1,
+      }}
+    >
+      <Box
+        component="span"
+        aria-hidden
+        sx={{ fontSize: 28, fontWeight: 800, lineHeight: 1 }}
+      >
+        {haciaAbajo ? "↓" : "↑"}
+      </Box>
+      <Typography
+        sx={{
+          mt: 0.25,
+          fontSize: 9,
+          fontWeight: 700,
+          textTransform: "uppercase",
+          letterSpacing: 0.3,
+          textAlign: "center",
+        }}
+      >
+        {haciaAbajo ? "Baja" : "Sube"}
+      </Typography>
+    </Box>
+  );
+}
+
+function MetaLegend({ meta = {}, direccionMeta = "arriba", favorable = null }) {
   const items = [
     { label: "Métrico", value: meta.metrico },
     { label: "Objetivo", value: meta.objetivo },
     { label: "Responsable", value: meta.responsable },
   ].filter((item) => item.value);
 
-  if (!items.length) return null;
-
   return (
     <Box
-      component="dl"
       sx={{
         m: 0,
         mb: 1,
-        display: "grid",
-        gap: 0.35,
-        px: 1,
-        py: 0.75,
-        borderRadius: 1,
-        bgcolor: "#f8fafc",
-        border: "1px solid #e2e8f0",
+        display: "flex",
+        gap: 1,
+        alignItems: "stretch",
       }}
     >
-      {items.map((item) => (
+      <FlechaMeta direccion={direccionMeta} favorable={favorable} />
+      {items.length ? (
         <Box
-          key={item.label}
+          component="dl"
           sx={{
+            m: 0,
+            flex: 1,
             display: "grid",
-            gridTemplateColumns: "88px 1fr",
-            gap: 0.75,
-            alignItems: "baseline",
+            gap: 0.35,
+            px: 1,
+            py: 0.75,
+            borderRadius: 1,
+            bgcolor: "#f8fafc",
+            border: "1px solid #e2e8f0",
           }}
         >
-          <Typography
-            component="dt"
-            sx={{
-              m: 0,
-              fontSize: 11,
-              fontWeight: 700,
-              color: "#64748b",
-              textTransform: "uppercase",
-              letterSpacing: 0.3,
-            }}
-          >
-            {item.label}
-          </Typography>
-          <Typography
-            component="dd"
-            sx={{
-              m: 0,
-              fontSize: 13,
-              fontWeight: item.label === "Métrico" ? 700 : 500,
-              color: "#1e293b",
-              wordBreak: "break-word",
-            }}
-          >
-            {item.value}
-          </Typography>
+          {items.map((item) => (
+            <Box
+              key={item.label}
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "88px 1fr",
+                gap: 0.75,
+                alignItems: "baseline",
+              }}
+            >
+              <Typography
+                component="dt"
+                sx={{
+                  m: 0,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: "#64748b",
+                  textTransform: "uppercase",
+                  letterSpacing: 0.3,
+                }}
+              >
+                {item.label}
+              </Typography>
+              <Typography
+                component="dd"
+                sx={{
+                  m: 0,
+                  fontSize: 13,
+                  fontWeight: item.label === "Métrico" ? 700 : 500,
+                  color: "#1e293b",
+                  wordBreak: "break-word",
+                }}
+              >
+                {item.value}
+              </Typography>
+            </Box>
+          ))}
+          {favorable != null ? (
+            <Typography
+              sx={{
+                mt: 0.25,
+                fontSize: 11,
+                fontWeight: 700,
+                color: favorable ? "#15803d" : "#b91c1c",
+              }}
+            >
+              Tendencia {favorable ? "favorable" : "desfavorable"}
+            </Typography>
+          ) : null}
         </Box>
-      ))}
+      ) : null}
     </Box>
   );
 }
@@ -131,7 +214,11 @@ function RenglonChart({ serie }) {
       }}
     >
       <CardContent sx={{ pb: "12px !important" }}>
-        <MetaLegend meta={serie.meta} />
+        <MetaLegend
+          meta={serie.meta}
+          direccionMeta={serie.direccionMeta}
+          favorable={serie.tendenciaFavorable}
+        />
         {!serie.meta?.metrico ? (
           <Typography
             variant="subtitle2"

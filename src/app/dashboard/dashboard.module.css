@@ -1306,6 +1306,42 @@
   background: #f8fbff;
 }
 
+.direccionMetaGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.direccionMetaBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e3a5f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.direccionMetaBtn:hover {
+  background: #eff6ff;
+}
+
+.direccionMetaBtnActive {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.direccionMetaBtn span {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .reglasDobleBlock {
   margin-top: 10px;
   padding: 10px;

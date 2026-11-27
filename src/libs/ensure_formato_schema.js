@@ -1,7 +1,7 @@
 import { sgoDb } from "@/libs/sgo_db";
 
 /** Subir al agregar migraciones nuevas para forzar re-chequeo en el mismo proceso. */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 let ensurePromise = null;
 let ensuredVersion = 0;
 
@@ -112,6 +112,13 @@ export async function ensureFormatoSchema(conn = sgoDb) {
             ALTER TABLE formato_filas
             ADD COLUMN etiqueta_2 VARCHAR(50) NOT NULL DEFAULT 'Act'
             AFTER etiqueta_1
+          `);
+        }
+        if (!filaCols.has("direccion_meta")) {
+          await ownConn.query(`
+            ALTER TABLE formato_filas
+            ADD COLUMN direccion_meta ENUM('arriba', 'abajo') NOT NULL DEFAULT 'arriba'
+            AFTER etiqueta_2
           `);
         }
         if (!filaCols.has("columnas_dobles")) {

@@ -195,6 +195,8 @@ export default function PreguntasCamposEditor({
   reglasFila = {},
   etiqueta1,
   etiqueta2,
+  direccionMeta = "arriba",
+  mostrarDireccionMeta = false,
   onChange,
   onDobleChange,
   onToggleDoble,
@@ -207,6 +209,7 @@ export default function PreguntasCamposEditor({
   onCopyReglasFilaATodas,
   onEtiqueta1Change,
   onEtiqueta2Change,
+  onDireccionMetaChange,
   idPrefix = "q",
 }) {
   const labelsForm = {
@@ -228,6 +231,36 @@ export default function PreguntasCamposEditor({
 
   return (
     <>
+      {mostrarDireccionMeta ? (
+        <div className={styles.filaDobleBar}>
+          <span className={styles.reglasHint}>
+            Dirección deseada (gráfica):
+          </span>
+          <div className={styles.direccionMetaGroup} role="group" aria-label="Dirección de la meta">
+            <button
+              type="button"
+              className={`${styles.direccionMetaBtn} ${
+                direccionMeta === "arriba" ? styles.direccionMetaBtnActive : ""
+              }`}
+              onClick={() => onDireccionMetaChange?.("arriba")}
+              title="Mejor si sube (objetivo hacia arriba)"
+            >
+              <span aria-hidden>↑</span> Mejor hacia arriba
+            </button>
+            <button
+              type="button"
+              className={`${styles.direccionMetaBtn} ${
+                direccionMeta === "abajo" ? styles.direccionMetaBtnActive : ""
+              }`}
+              onClick={() => onDireccionMetaChange?.("abajo")}
+              title="Mejor si baja (objetivo hacia abajo)"
+            >
+              <span aria-hidden>↓</span> Mejor hacia abajo
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {columnasDobles.size > 0 ? (
         <div className={styles.filaDobleBar}>
           <span className={styles.reglasHint}>

@@ -1,3 +1,4 @@
+import { parseDireccionMeta, tendenciaEsFavorable } from "@/libs/direccion_meta";
 import {
   etiquetasDoble,
   isValorDoble,
@@ -212,8 +213,8 @@ export function tituloRenglonGrafica(fila, columnas = [], index = 0) {
 }
 
 /**
- * Regresión lineal simple y = a + b*x sobre puntos {x,y}.
- * Devuelve valores proyectados para cada índice 0..n-1, o null si no hay datos.
+ * Regresión lineal simple y = a + b*x.
+ * @returns {{ valores: Array<number|null>, pendiente: number|null }}
  */
 export function calcularTendencia(valores) {
   const samples = [];
@@ -225,7 +226,7 @@ export function calcularTendencia(valores) {
   }
 
   if (samples.length < 2) {
-    return valores.map(() => null);
+    return { valores: valores.map(() => null), pendiente: null };
   }
 
   const n = samples.length;
@@ -242,16 +243,19 @@ export function calcularTendencia(valores) {
 
   const den = n * sumXX - sumX * sumX;
   if (den === 0) {
-    return valores.map(() => null);
+    return { valores: valores.map(() => null), pendiente: null };
   }
 
   const b = (n * sumXY - sumX * sumY) / den;
   const a = (sumY - b * sumX) / n;
 
-  return valores.map((_, i) => {
-    const y = a + b * i;
-    return Number.isFinite(y) ? Math.round(y * 1000) / 1000 : null;
-  });
+  return {
+    pendiente: Number.isFinite(b) ? b : null,
+    valores: valores.map((_, i) => {
+      const y = a + b * i;
+      return Number.isFinite(y) ? Math.round(y * 1000) / 1000 : null;
+    }),
+  };
 }
 
 /**
@@ -261,6 +265,7 @@ export function buildSerieRenglon(fila, columnas = [], index = 0) {
   const eje = getColumnasEjeX(columnas);
   const labels = etiquetasDoble(fila);
   const meta = metaRenglonGrafica(fila, columnas);
+  const direccionMeta = parseDireccionMeta(fila.direccion_meta);
   let dual = false;
 
   const points = eje.map(({ col, label, esYtd }) => {
@@ -299,12 +304,15 @@ export function buildSerieRenglon(fila, columnas = [], index = 0) {
     if (dual) return p.v2 != null ? p.v2 : p.v1;
     return p.valor;
   });
-  const tendencia = calcularTendencia(fitValues);
+  const { valores: tendencia, pendiente } = calcularTendencia(fitValues);
 
   return {
     id: fila.id_fila,
     title: tituloRenglonGrafica(fila, columnas, index),
     meta,
+    direccionMeta,
+    tendenciaFavorable: tendenciaEsFavorable(pendiente, direccionMeta),
+    pendiente,
     dual,
     etiqueta1: labels.etiqueta1,
     etiqueta2: labels.etiqueta2,

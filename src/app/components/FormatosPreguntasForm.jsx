@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { parseDireccionMeta } from "@/libs/direccion_meta";
 import { anioActual, buildAnioOptions } from "@/libs/formato_anio";
+import { formatoSoportaGraficas } from "@/libs/formato_chart";
 import DashboardShell from "@/app/components/DashboardShell";
 import PreguntasCamposEditor, {
   makeToggleColumnaDoble,
@@ -80,6 +82,7 @@ function useCamposState() {
   const [reglasFila, setReglasFila] = useState({});
   const [etiqueta1, setEtiqueta1] = useState("Bud");
   const [etiqueta2, setEtiqueta2] = useState("Act");
+  const [direccionMeta, setDireccionMeta] = useState("arriba");
 
   function reset(columnas = []) {
     setRespuestas(emptyRespuestas(columnas));
@@ -88,6 +91,7 @@ function useCamposState() {
     setReglasFila({});
     setEtiqueta1("Bud");
     setEtiqueta2("Act");
+    setDireccionMeta("arriba");
   }
 
   function loadFromFila(columnas, fila) {
@@ -96,6 +100,7 @@ function useCamposState() {
     setReglasFila(parseReglasFila(fila.reglas_fila));
     setEtiqueta1(fila.etiqueta_1 || "Bud");
     setEtiqueta2(fila.etiqueta_2 || "Act");
+    setDireccionMeta(parseDireccionMeta(fila.direccion_meta));
     setRespuestas(respuestasDesdeFila(columnas, fila));
   }
 
@@ -197,6 +202,7 @@ function useCamposState() {
     },
     onEtiqueta1Change: setEtiqueta1,
     onEtiqueta2Change: setEtiqueta2,
+    onDireccionMetaChange: setDireccionMeta,
   };
 
   return {
@@ -206,6 +212,7 @@ function useCamposState() {
     reglasFila,
     etiqueta1,
     etiqueta2,
+    direccionMeta,
     reset,
     loadFromFila,
     handlers,
@@ -404,6 +411,7 @@ export default function FormatosPreguntasForm() {
         anio,
         etiqueta_1: campos.etiqueta1,
         etiqueta_2: campos.etiqueta2,
+        direccion_meta: parseDireccionMeta(campos.direccionMeta),
         columnas_dobles: columnasDoblesList,
         reglas_dobles: Object.fromEntries(
           columnasDoblesList.map((id) => [
@@ -586,6 +594,8 @@ export default function FormatosPreguntasForm() {
               reglasFila={create.reglasFila}
               etiqueta1={create.etiqueta1}
               etiqueta2={create.etiqueta2}
+              direccionMeta={create.direccionMeta}
+              mostrarDireccionMeta={formatoSoportaGraficas(columnas)}
               idPrefix="q"
               {...create.handlers}
             />
@@ -817,6 +827,8 @@ export default function FormatosPreguntasForm() {
                 reglasFila={edit.reglasFila}
                 etiqueta1={edit.etiqueta1}
                 etiqueta2={edit.etiqueta2}
+                direccionMeta={edit.direccionMeta}
+                mostrarDireccionMeta={formatoSoportaGraficas(columnas)}
                 idPrefix="edit-q"
                 {...edit.handlers}
               />

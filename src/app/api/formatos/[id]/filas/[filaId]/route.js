@@ -4,6 +4,7 @@ import {
   serializeReglasFila,
 } from "@/libs/conditional_rules";
 import { ensureFormatoSchema } from "@/libs/ensure_formato_schema";
+import { parseDireccionMeta } from "@/libs/direccion_meta";
 import { anioActual, parseAnio } from "@/libs/formato_anio";
 import { fetchFormatoFilas } from "@/libs/formatos_helpers";
 import { sgoDb } from "@/libs/sgo_db";
@@ -42,6 +43,7 @@ export async function PUT(request, { params }) {
     }
     const etiqueta1 = String(body.etiqueta_1 ?? "Bud").trim() || "Bud";
     const etiqueta2 = String(body.etiqueta_2 ?? "Act").trim() || "Act";
+    const direccionMeta = parseDireccionMeta(body.direccion_meta);
     const columnasDobles = Array.isArray(body.columnas_dobles)
       ? body.columnas_dobles.map(Number).filter((n) => !Number.isNaN(n))
       : [];
@@ -73,13 +75,14 @@ export async function PUT(request, { params }) {
     await conn.query(
       `UPDATE formato_filas
        SET anio = ?, doble_respuesta = ?, etiqueta_1 = ?, etiqueta_2 = ?,
-           columnas_dobles = ?, reglas_dobles = ?, reglas_fila = ?
+           direccion_meta = ?, columnas_dobles = ?, reglas_dobles = ?, reglas_fila = ?
        WHERE id_fila = ? AND id_formato = ?`,
       [
         anioFinal,
         columnasDobles.length ? 1 : 0,
         etiqueta1,
         etiqueta2,
+        direccionMeta,
         JSON.stringify(columnasDobles),
         reglasDoblesJson,
         reglasFilaJson,

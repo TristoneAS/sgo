@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS formatos (
   id_formato INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(200) NOT NULL,
   descripcion TEXT,
+  id_categoria INT NULL,
   estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
   creado_por VARCHAR(100),
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -26,16 +27,19 @@ CREATE TABLE IF NOT EXISTS formato_columnas (
 CREATE TABLE IF NOT EXISTS formato_filas (
   id_fila INT AUTO_INCREMENT PRIMARY KEY,
   id_formato INT NOT NULL,
+  anio SMALLINT NOT NULL,
   creado_por VARCHAR(100),
   doble_respuesta TINYINT(1) NOT NULL DEFAULT 0,
   etiqueta_1 VARCHAR(50) NOT NULL DEFAULT 'Bud',
   etiqueta_2 VARCHAR(50) NOT NULL DEFAULT 'Act',
+  direccion_meta ENUM('arriba', 'abajo') NOT NULL DEFAULT 'arriba',
   columnas_dobles JSON NULL,
   reglas_dobles JSON NULL,
   reglas_fila JSON NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_filas_formato FOREIGN KEY (id_formato) REFERENCES formatos (id_formato) ON DELETE CASCADE,
-  KEY idx_filas_formato (id_formato, created_at)
+  KEY idx_filas_formato (id_formato, created_at),
+  KEY idx_filas_formato_anio (id_formato, anio)
 );
 
 CREATE TABLE IF NOT EXISTS formato_celdas (

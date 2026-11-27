@@ -1,5 +1,6 @@
 import { sgoDb } from "@/libs/sgo_db";
 import { parseReglasDobles, parseReglasFila } from "@/libs/conditional_rules";
+import { parseDireccionMeta } from "@/libs/direccion_meta";
 import {
   anioActual,
   buildAnioOptions,
@@ -77,7 +78,7 @@ export async function fetchFormatoFilas(idFormato, conn = sgoDb, { anio } = {}) 
 
   const [filas] = await conn.query(
     `SELECT id_fila, id_formato, anio, creado_por, doble_respuesta, etiqueta_1, etiqueta_2,
-            columnas_dobles, reglas_dobles, reglas_fila, created_at
+            direccion_meta, columnas_dobles, reglas_dobles, reglas_fila, created_at
      FROM formato_filas
      ${where}
      ORDER BY id_fila ASC`,
@@ -121,6 +122,7 @@ export async function fetchFormatoFilas(idFormato, conn = sgoDb, { anio } = {}) 
       doble_respuesta: Boolean(fila.doble_respuesta),
       etiqueta_1: fila.etiqueta_1 || "Bud",
       etiqueta_2: fila.etiqueta_2 || "Act",
+      direccion_meta: parseDireccionMeta(fila.direccion_meta),
       columnas_dobles: columnasDobles.filter((n) => !Number.isNaN(n)),
       reglas_dobles: parseReglasDobles(fila.reglas_dobles),
       reglas_fila: parseReglasFila(fila.reglas_fila),
